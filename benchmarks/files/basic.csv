@@ -1,0 +1,10 @@
+ID,Name,Description,Value,Active
+1,ABC,def,2.5,false
+2,DEF,ghi,4.2,true
+3,GHI,jkl,3,true
+4,JKL,mno,8.9,false
+5,MNO,pqr,5.4,true
+6,PQR,stu,3.4,true
+7,STU,vwx,9.21,false
+8,YZ,abc,10.421,true
+9,ABC,bcd,2,true

@@ -6,7 +6,7 @@
     <Company>Ninja Software Consulting</Company>
     <PackageProjectUrl></PackageProjectUrl>
     <Description>Build and parse delimited files</Description>
-    <PackageReleaseNotes>Added ability to specify header row names</PackageReleaseNotes>
+    <PackageReleaseNotes>CsvReader is now static. Updated to read and parse faster.</PackageReleaseNotes>
     <RepositoryUrl>https://github.com/ninjacoder88/ninja-csv.git</RepositoryUrl>
     <PackageLicenseFile></PackageLicenseFile>
     <Authors>Ninja Software Consulting</Authors>
@@ -14,8 +14,9 @@
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <PackageTags>csv tsv psv file-parser</PackageTags>
     <RepositoryType>git</RepositoryType>
-    <PackageIcon>ninja.png</PackageIcon>
+    <PackageIcon>transparent-ninjasoft-nuget.png</PackageIcon>
     <PackageIconUrl />
+    <PackageReadmeFile>README.md</PackageReadmeFile>
     <AssemblyVersion>3.0.0.0</AssemblyVersion>
     <FileVersion>3.0.0.0</FileVersion>
     <Version>3.0.0</Version>
@@ -27,9 +28,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <None Include="..\..\resources\ninja.png">
+    <None Update="transparent-ninjasoft-nuget.png">
       <Pack>True</Pack>
-      <PackagePath></PackagePath>
+      <PackagePath>\</PackagePath>
+    </None>
+    <None Update="README.md">
+      <Pack>True</Pack>
+      <PackagePath>\</PackagePath>
     </None>
   </ItemGroup>
 
