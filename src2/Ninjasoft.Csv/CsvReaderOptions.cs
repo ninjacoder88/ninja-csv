@@ -6,4 +6,5 @@ public record CsvReaderOptions
     public string Delimiter {get;set;} = ",";
     public bool ContainsQuotes {get;set;}
     public bool TreatQuotedNullAsNull {get;set;}
+    public bool TreatEmptyAsDefault {get;set;}
 }

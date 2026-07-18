@@ -1,2 +1,3 @@
-ID,Name,Description
-1,ABC,def
+ID,Name,Description,Price
+1,ABC,def,2.3,2022-05-09,2025-07-04
+2,DEF,ghi,,2021-05-03,

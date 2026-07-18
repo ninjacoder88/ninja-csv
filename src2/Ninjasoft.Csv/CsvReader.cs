@@ -8,7 +8,7 @@ public static class CsvReader
     public static IEnumerable<T> Read<T>(string filePath, CsvReaderOptions? options = null) where T : class
     {
         if(string.IsNullOrWhiteSpace(filePath))
-            throw new ArgumentException(nameof(filePath));
+            throw new ArgumentException("filePath must have a value");
 
         if(!File.Exists(filePath))
             throw new FileNotFoundException($"The file path {filePath} does not exist");
@@ -51,10 +51,27 @@ public static class CsvReader
                     continue;
 
                 string cell = splitLine[i];
-                if(string.IsNullOrWhiteSpace(cell))
-                    continue;
 
-                object? value = GetCellValue(propertyDetail, cell);
+                object? value = null;
+
+                switch(cell)
+                {
+                    case "":
+                        {
+                            if(options.TreatEmptyAsDefault)
+                            {
+                                if(propertyDetail.IsNullable)
+                                    value = null;
+                                else
+                                    value = GetCellValue(propertyDetail, cell);
+                            }
+                        }
+                        break;
+                    default:
+                        value = GetCellValue(propertyDetail, cell);
+                        break;
+                }
+
                 propertyDetail.SetMethod.Invoke(instance, [value]);
             }
 
@@ -76,6 +93,23 @@ public static class CsvReader
         return value;
     }
 
+    private static PropertySomething GetIt(Type pt)
+    {
+        if(pt == typeof(string))
+            return new(null, false, false);
+        if(pt == typeof(short) || pt == typeof(int) || pt == typeof(long) || pt == typeof(decimal) || pt == typeof(double))
+            return new(pt.GetTryParseMethod(), true, false);
+        if(pt == typeof(short?) || pt == typeof(int?) || pt == typeof(long?) || pt == typeof(decimal?) || pt == typeof(double?))
+            return new(pt.GenericTypeArguments[0].GetTryParseMethod(), true, true);
+        if(pt == typeof(bool) || pt == typeof(DateTime))
+            return new(pt.GetTryParseMethod(), false, false);
+        if(pt == typeof(bool?) || pt == typeof(DateTime?))
+            return new(pt.GenericTypeArguments[0].GetTryParseMethod(), false, true);
+        throw new Exception($"{pt.FullName} is not supported. If you need support for this type, please create an issue in GitHub");
+    }
+
+    private record PropertySomething(MethodInfo? TryParseMethod, bool IsNumber, bool IsNullable);
+
     private static Dictionary<int, PropertyDetail> BuildPropertyLookup<T>()
     {
         Dictionary<int, PropertyDetail> dictionary = [];
@@ -90,31 +124,9 @@ public static class CsvReader
 
             MethodInfo? setMethod = propertyInfo.GetSetMethod() ?? throw new Exception($"there is not public set method for {propertyInfo.Name}. either make a public setter or remove the property");
 
-            MethodInfo? tryParseMethod = null;
-            switch(propertyInfo.PropertyType.FullName)
-            {
-                case TypeFullName.String:
-                    break;
-                case TypeFullName.Int16:
-                case TypeFullName.Int32:
-                case TypeFullName.Int64:
-                case TypeFullName.Decimal:
-                case TypeFullName.Double:
-                case TypeFullName.Boolean:
-                case TypeFullName.DateTime:
-                case TypeFullName.NullableInt32:
-                case TypeFullName.NullableInt64:
-                case TypeFullName.NullableDecimal:
-                case TypeFullName.NullableDouble:
-                case TypeFullName.NullableBoolean:
-                case TypeFullName.NullableDateTime:
-                    tryParseMethod = propertyInfo.PropertyType.GetTryParseMethod();
-                    break;
-                default:
-                    throw new Exception($"{propertyInfo.PropertyType.FullName} is not supported. If you need support for this type, please create an issue in GitHub");
-            }
-            
-            dictionary[column.Position] = new PropertyDetail(column.Position, setMethod, propertyInfo.PropertyType, tryParseMethod);
+            PropertySomething ps = GetIt(propertyInfo.PropertyType);
+
+            dictionary[column.Position] = new PropertyDetail(column.Position, setMethod, propertyInfo.PropertyType, ps.TryParseMethod, ps.IsNumber, ps.IsNullable, propertyInfo.Name);
         }
         return dictionary;
     }
